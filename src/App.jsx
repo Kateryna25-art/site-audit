@@ -104,13 +104,17 @@ useEffect(() => {
     const newItem = {id: Date.now(),url: url};
     setHistory ([...history, newItem]);
     setCheckedUrl(url);
-    const apiUrl = `https://www.googleapis.com/pagespeedonline/v5/runPagespeed?url=${encodeURIComponent(url)}$category=perfomance&category=seo&category=accessibility`
+    const apiUrl = `https://www.googleapis.com/pagespeedonline/v5/runPagespeed?url=${encodeURIComponent(url)}&category=performance&category=seo&category=accessibility&key=${import.meta.env.VITE_PAGESPEED_KEY}`
     try{
 const response = await fetch (apiUrl);
 if(!response.ok) throw new Error('Request failed');
 const data = await response.json();
-
-console.log(data.lighthouseResult.categories.performance.score*100)
+const categories = data.lighthouseResult.categories
+setScores([
+  {id: 1, title: 'Performance', score: Math.round(categories.performance.score * 100)},
+  {id: 2, title: 'SEO', score: Math.round(categories.seo.score *100)},
+  {id: 3, title: 'Accessibility', score: Math.round(categories.accessibility.score * 100)}
+]);
     }catch(error){
       console.log('Error:', error.message)
     }
@@ -128,11 +132,9 @@ console.log(data.lighthouseResult.categories.performance.score*100)
     {id: 2, label: 'Mobile friendly', status: 'failed', time: 130},
     {id:3, label: 'Page title', status: 'passed', time: 140}, 
   ];
-  const scores = [
-    {id: 1, title: 'Performance', score: 87},
-    {id: 2, title: 'SEO', score: 92},
-     {id: 3, title: 'Accessibility', score: 74},
-  ];
+ const [scores, setScores] = useState([])
+
+ 
   
   return (
     <>
