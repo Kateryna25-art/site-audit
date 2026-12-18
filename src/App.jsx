@@ -100,10 +100,21 @@ useEffect(() => {
     {id: 2, text: 'Missing meta description', level: 'critical', count: 1},
     {id: 3, text: 'Missing heading tags', level: 'info', count: 1},
   ];
-  function handleCheck(url){
+  async function handleCheck(url){
     const newItem = {id: Date.now(),url: url};
     setHistory ([...history, newItem]);
     setCheckedUrl(url);
+    const apiUrl = `https://www.googleapis.com/pagespeedonline/v5/runPagespeed?url=${encodeURIComponent(url)}$category=perfomance&category=seo&category=accessibility`
+    try{
+const response = await fetch (apiUrl);
+if(!response.ok) throw new Error('Request failed');
+const data = await response.json();
+
+console.log(data.lighthouseResult.categories.performance.score*100)
+    }catch(error){
+      console.log('Error:', error.message)
+    }
+    
   }
   function handleDelete(id){
    setHistory(history.filter((item)=> item.id !== id))
