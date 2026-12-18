@@ -83,23 +83,14 @@ function loadValue(key, defaultValue){
 }
 
 function App() {
-const [auditCount, setAuditCount] = useState(() => loadValue('auditCount', 0));
-const [issuesLeft, setIssuesLeft] = useState(() => loadValue('issuesLeft', 5));
 const [checkedUrl, setCheckedUrl] = useState(() => loadValue('checkedUrl', ''));
   const [history, setHistory] = useState(() => loadValue('history', []));
   
-
   useEffect(() => {
    localStorage.setItem('history', JSON.stringify(history));
    
   }, [history]);
-useEffect(() => {
-  localStorage.setItem('auditCount', JSON.stringify(auditCount));
-}, [auditCount]);
 
-useEffect(() => {
-  localStorage.setItem('issuesLeft', JSON.stringify(issuesLeft));
-}, [issuesLeft]);
 useEffect(() => {
   localStorage.setItem('checkedUrl',JSON.stringify(checkedUrl));
 }, [checkedUrl]);
@@ -142,29 +133,18 @@ useEffect(() => {
       {scores.map((item) => (
         <ResultCard key={item.id} title={item.title} score={item.score} />
       ))}
-<button onClick={() => setAuditCount(auditCount < 10 ? auditCount +1 : 10)}>Run audit</button>
-<p>Audits run: {auditCount}</p>
-<p>{auditCount > 5  && `Too many audits!`}</p>
-<button onClick={() => setIssuesLeft(issuesLeft > 0 ? issuesLeft -1 : 0)}>Fix Issue</button>
-<button onClick={() => setAuditCount(0)}>Reset Audit</button>
-<p>Issues left: { issuesLeft }</p>
-<p>{issuesLeft > 0 ? `Keep fixing ${ issuesLeft }` : `All issues fixed`}</p>
 
       <Section title="Issues">
 { issues.length === 0 ? <p>No issues found.</p> :issues.map((item) => (
         <IssueItem key={item.id} text={item.text} level={item.level} count={item.count}/>
       ))}
       </Section>
-      
-   
     
       <Section title="Checks">
  {checks.map((item) => (
         <CheckItem key={item.id} label={item.label} status={item.status} time={item.time} />
       ))}
       </Section>
-     
-    
     </>
   );
 }
