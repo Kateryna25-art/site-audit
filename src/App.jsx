@@ -52,12 +52,13 @@ setUrl('');
     </form>
   )
 }
-function HistoryList({history}) {
+function HistoryList({history, onDelete, onClear}) {
   return (
     <>
     <h2>History</h2>
+    <button onClick={onClear}>Clear history</button>
     {history.length === 0 ? <p>No checks yet.</p> : history.map((item) => (
-      <p key={item.id}>{item.url}</p>
+      <p key={item.id}>{item.url}<button onClick={()=>onDelete(item.id)}>Delete</button></p>
     ))}
     </>
   )
@@ -71,25 +72,22 @@ function Section({title, children}){
   );
 }
 
+function loadValue(key, defaultValue){
+  const saved = localStorage.getItem(key);
+ if (saved === null || saved === 'undefined') return defaultValue;
+ try{
+  return JSON.parse(saved);
+ }catch{
+  return defaultValue;
+ }
+}
+
 function App() {
-const [auditCount, setAuditCount] = useState(() => {
-  const saved = localStorage.getItem('auditCount');
-  return saved ? JSON.parse(saved) : 0;
-});
-const [issuesLeft, setIssuesLeft] = useState(() =>{
-  const saved = localStorage.getItem('issuesLeft');
-  return saved ? JSON.parse(saved) : 5;
-});
-const [checkedUrl, setCheckedUrl] = useState(() => {
-  const saved = localStorage.getItem('checkedUrl');
-  return saved ? JSON.parse(saved) : '';
-});
-  const [history, setHistory] = useState(() => {
-    const saved = localStorage.getItem('history');
-    return saved ? JSON.parse(saved) : [];
-  });
-
-
+const [auditCount, setAuditCount] = useState(() => loadValue('auditCount', 0));
+const [issuesLeft, setIssuesLeft] = useState(() => loadValue('issuesLeft', 5));
+const [checkedUrl, setCheckedUrl] = useState(() => loadValue('checkedUrl', ''));
+  const [history, setHistory] = useState(() => loadValue('history', []));
+  
 
   useEffect(() => {
    localStorage.setItem('history', JSON.stringify(history));
@@ -116,6 +114,13 @@ useEffect(() => {
     setHistory ([...history, newItem]);
     setCheckedUrl(url);
   }
+  function handleDelete(id){
+   setHistory(history.filter((item)=> item.id !== id))
+  }
+
+  function handleClear(){
+     setHistory([])
+  }
   const checks = [
     { id: 1,label: 'HTTPS', status: 'passed', time: 120},
     {id: 2, label: 'Mobile friendly', status: 'failed', time: 130},
@@ -132,7 +137,7 @@ useEffect(() => {
       <h1>Website audit</h1>
 <UrlForm onCheck={handleCheck} />
     {checkedUrl && <p>Checking: {checkedUrl}</p>}
- <HistoryList history={history} />
+ <HistoryList history={history} onDelete = {handleDelete} onClear = {handleClear} />
     
       {scores.map((item) => (
         <ResultCard key={item.id} title={item.title} score={item.score} />
