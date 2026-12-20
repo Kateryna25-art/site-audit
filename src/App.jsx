@@ -25,7 +25,7 @@ function CheckItem({label, status, time}) {
   )
 }
 
-function UrlForm({onCheck}) {
+function UrlForm({onCheck, loading}) {
   const [url, setUrl] = useState('');
   const [error, setError] = useState('');
 
@@ -47,7 +47,7 @@ setUrl('');
       placeholder="https://kateryna-dev.pro"
       value={url}
       onChange={(e) => setUrl(e.target.value)} />
-      <button type="submit">Check</button>
+      <button type="submit" disabled={loading}>Check</button>
       {error && <p>{error}</p>}
     </form>
   )
@@ -105,18 +105,27 @@ useEffect(() => {
     setHistory ([...history, newItem]);
     setCheckedUrl(url);
     const apiUrl = `https://www.googleapis.com/pagespeedonline/v5/runPagespeed?url=${encodeURIComponent(url)}&category=performance&category=seo&category=accessibility&key=${import.meta.env.VITE_PAGESPEED_KEY}`
+    setLoading(true)
+  setApiError('')
+  setScores([])
     try{
 const response = await fetch (apiUrl);
-if(!response.ok) throw new Error('Request failed');
-const data = await response.json();
-const categories = data.lighthouseResult.categories
+if(!response.ok) {
+  const errorData = await response.json()
+  throw new Error(errorData.error.message)
+}
+ const data = await response.json()
+  const categories = data.lighthouseResult.categories
 setScores([
   {id: 1, title: 'Performance', score: Math.round(categories.performance.score * 100)},
   {id: 2, title: 'SEO', score: Math.round(categories.seo.score *100)},
   {id: 3, title: 'Accessibility', score: Math.round(categories.accessibility.score * 100)}
 ]);
     }catch(error){
+      setApiError(error.message)
       console.log('Error:', error.message)
+    }finally{
+      setLoading(false)
     }
     
   }
@@ -133,14 +142,17 @@ setScores([
     {id:3, label: 'Page title', status: 'passed', time: 140}, 
   ];
  const [scores, setScores] = useState([])
-
- 
+const [loading, setLoading] = useState(false)
+ const [apiError, setApiError] = useState('')
   
+
   return (
     <>
       <h1>Website audit</h1>
-<UrlForm onCheck={handleCheck} />
+<UrlForm onCheck={handleCheck} loading={loading}/>
     {checkedUrl && <p>Checking: {checkedUrl}</p>}
+    {loading && <p>Analyzing site, this can take up to 30 seconds...</p>}
+    {apiError && <p>Something went wrong: {apiError}</p>}
  <HistoryList history={history} onDelete = {handleDelete} onClear = {handleClear} />
     
       {scores.map((item) => (
@@ -162,6 +174,7 @@ setScores([
   );
 }
 export default App
+
 
 
 
