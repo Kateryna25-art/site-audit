@@ -85,6 +85,10 @@ function loadValue(key, defaultValue){
 function App() {
 const [checkedUrl, setCheckedUrl] = useState(() => loadValue('checkedUrl', ''));
   const [history, setHistory] = useState(() => loadValue('history', []));
+   const [scores, setScores] = useState([])
+const [loading, setLoading] = useState(false)
+ const [apiError, setApiError] = useState('')
+  const [issues, setIssues] = useState([])
   
   useEffect(() => {
    localStorage.setItem('history', JSON.stringify(history));
@@ -94,12 +98,7 @@ const [checkedUrl, setCheckedUrl] = useState(() => loadValue('checkedUrl', ''));
 useEffect(() => {
   localStorage.setItem('checkedUrl',JSON.stringify(checkedUrl));
 }, [checkedUrl]);
-
-  const issues = [
-    {id: 1, text: 'Missing alt attributes on images', level: 'warning', count: 3},
-    {id: 2, text: 'Missing meta description', level: 'critical', count: 1},
-    {id: 3, text: 'Missing heading tags', level: 'info', count: 1},
-  ];
+    
   async function handleCheck(url){
     const newItem = {id: Date.now(),url: url};
     setHistory ([...history, newItem]);
@@ -108,6 +107,8 @@ useEffect(() => {
     setLoading(true)
   setApiError('')
   setScores([])
+  setIssues([])
+ 
     try{
 const response = await fetch (apiUrl);
 if(!response.ok) {
@@ -115,6 +116,18 @@ if(!response.ok) {
   throw new Error(errorData.error.message)
 }
  const data = await response.json()
+ const audits = Object.values(data.lighthouseResult.audits)
+ const problemAudits = audits.filter(
+  (audit)=>audit.score !== null && audit.score < 1
+ );
+  const newIssues = problemAudits.map((audit)=>({
+    id: audit.id,
+    text: audit.title,
+    level: audit.score === 0 ? 'critical' : 'warning'
+  }))
+  setIssues(newIssues)
+ console.table(newIssues)
+ 
   const categories = data.lighthouseResult.categories
 setScores([
   {id: 1, title: 'Performance', score: Math.round(categories.performance.score * 100)},
@@ -141,9 +154,7 @@ setScores([
     {id: 2, label: 'Mobile friendly', status: 'failed', time: 130},
     {id:3, label: 'Page title', status: 'passed', time: 140}, 
   ];
- const [scores, setScores] = useState([])
-const [loading, setLoading] = useState(false)
- const [apiError, setApiError] = useState('')
+
   
 
   return (
@@ -161,7 +172,7 @@ const [loading, setLoading] = useState(false)
 
       <Section title="Issues">
 { issues.length === 0 ? <p>No issues found.</p> :issues.map((item) => (
-        <IssueItem key={item.id} text={item.text} level={item.level} count={item.count}/>
+        <IssueItem key={item.id} text={item.text} level={item.level}/>
       ))}
       </Section>
     
