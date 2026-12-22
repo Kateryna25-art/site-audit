@@ -1,76 +1,14 @@
 
 import { useState, useEffect} from 'react';
-function ResultCard(props) {
-  return (
-    <div className = "card">
-      <h2>{props.title}</h2>
-      <p>Score: {props.score}</p>
-    </div>
-  );
-}
+import ResultCard from './components/ResultCard';
+import IssueItem from './components/IssueItem';
+import CheckItem from './components/CheckItem';
+import UrlForm from './components/UrlForm';
+import HistoryList from './components/HistoryList';
+import Section from './components/Section';
 
-function IssueItem({text, level}) {
-return (
-  <div className="issue-text">
-    <p>{text} ({level})</p>
-  </div>
-)
-}
 
-function CheckItem({label, status}) {
-  return (
-    <div className="check-item">
-    <p> {label}: {status}</p>
-    </div>
-  )
-}
 
-function UrlForm({onCheck, loading}) {
-  const [url, setUrl] = useState('');
-  const [error, setError] = useState('');
-
-  function handleSubmit(e) {
-e.preventDefault();
-if(!url.startsWith('https://')){
-  setError('Please enter a valid URL starting with https://');
-  return;
-}
-setError('');
-onCheck(url);
-setUrl('');
-  }
-
-  return (
-    <form onSubmit={handleSubmit}>
-      <input
-      type="text"
-      placeholder="https://kateryna-dev.pro"
-      value={url}
-      onChange={(e) => setUrl(e.target.value)} />
-      <button type="submit" disabled={loading}>Check</button>
-      {error && <p>{error}</p>}
-    </form>
-  )
-}
-function HistoryList({history, onDelete, onClear}) {
-  return (
-    <>
-    <h2>History</h2>
-    <button onClick={onClear}>Clear history</button>
-    {history.length === 0 ? <p>No checks yet.</p> : history.map((item) => (
-      <p key={item.id}>{item.url}<button onClick={()=>onDelete(item.id)}>Delete</button></p>
-    ))}
-    </>
-  )
-}
-function Section({title, children}){
-  return (
-    <div className="section">
-      <h2>{title}</h2>
-      {children}
-    </div>
-  );
-}
 
 function loadValue(key, defaultValue){
   const saved = localStorage.getItem(key);
