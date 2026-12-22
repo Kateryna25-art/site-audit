@@ -1,16 +1,43 @@
-# React + Vite
+# Site Audit
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A web app that checks any website with Google PageSpeed Insights and shows the results in a clear, simple format.
 
-Currently, two official plugins are available:
+**Live demo:** https://site-audit-tawny.vercel.app
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Features
 
-## React Compiler
+- Performance, SEO and Accessibility scores
+- Real issues from the Lighthouse report, marked as critical or warning
+- Quick checks: HTTPS, mobile-friendly viewport, page title
+- Check history saved in localStorage, with delete and clear options
+- URL validation, loading state and error messages from the API
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Tech stack
 
-## Expanding the ESLint configuration
+- React (useState, useEffect, props, components)
+- Vite
+- Google PageSpeed Insights API
+- Deployed on Vercel
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Run locally
+
+1. Clone the repository and install dependencies:
+
+```
+
+npm install
+```
+
+2. Create a `.env.local` file in the project root:
+
+```
+
+VITE_PAGESPEED_KEY=your_api_key
+```
+
+3. Start the dev server:
+
+```
+
+npm run dev
+```
