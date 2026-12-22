@@ -9,18 +9,18 @@ function ResultCard(props) {
   );
 }
 
-function IssueItem({text, level, count}) {
+function IssueItem({text, level}) {
 return (
   <div className="issue-text">
-    <p>{text} - {count} ({level})</p>
+    <p>{text} ({level})</p>
   </div>
 )
 }
 
-function CheckItem({label, status, time}) {
+function CheckItem({label, status}) {
   return (
     <div className="check-item">
-    <p> {label}: {status} ({time} ms)</p>
+    <p> {label}: {status}</p>
     </div>
   )
 }
@@ -89,7 +89,8 @@ const [checkedUrl, setCheckedUrl] = useState(() => loadValue('checkedUrl', ''));
 const [loading, setLoading] = useState(false)
  const [apiError, setApiError] = useState('')
   const [issues, setIssues] = useState([])
-  
+  const [checks, setChecks] = useState([])
+
   useEffect(() => {
    localStorage.setItem('history', JSON.stringify(history));
    
@@ -103,12 +104,12 @@ useEffect(() => {
     const newItem = {id: Date.now(),url: url};
     setHistory ([...history, newItem]);
     setCheckedUrl(url);
-    const apiUrl = `https://www.googleapis.com/pagespeedonline/v5/runPagespeed?url=${encodeURIComponent(url)}&category=performance&category=seo&category=accessibility&key=${import.meta.env.VITE_PAGESPEED_KEY}`
+    const apiUrl = `https://www.googleapis.com/pagespeedonline/v5/runPagespeed?url=${encodeURIComponent(url)}&category=performance&category=seo&category=accessibility&category=best-practices&key=${import.meta.env.VITE_PAGESPEED_KEY}`
     setLoading(true)
   setApiError('')
   setScores([])
   setIssues([])
- 
+ setChecks([])
     try{
 const response = await fetch (apiUrl);
 if(!response.ok) {
@@ -117,6 +118,7 @@ if(!response.ok) {
 }
  const data = await response.json()
  const audits = Object.values(data.lighthouseResult.audits)
+
  const problemAudits = audits.filter(
   (audit)=>audit.score !== null && audit.score < 1
  );
@@ -126,7 +128,22 @@ if(!response.ok) {
     level: audit.score === 0 ? 'critical' : 'warning'
   }))
   setIssues(newIssues)
- console.table(newIssues)
+  const checkList = [
+    {id: 'is-on-https', label: 'HTTPS'},
+    {id: 'meta-viewport', label: 'Mobile friendly'},
+    {id: 'document-title', label: 'Page title'}
+  ];
+
+  const newChecks = checkList.map((check)=> {
+const audit = data.lighthouseResult.audits[check.id];
+return{
+  id: check.id,
+  label: check.label,
+  status: audit.score === 1 ? 'passed' : 'failed'
+};
+  });
+  setChecks(newChecks)
+ 
  
   const categories = data.lighthouseResult.categories
 setScores([
@@ -149,12 +166,6 @@ setScores([
   function handleClear(){
      setHistory([])
   }
-  const checks = [
-    { id: 1,label: 'HTTPS', status: 'passed', time: 120},
-    {id: 2, label: 'Mobile friendly', status: 'failed', time: 130},
-    {id:3, label: 'Page title', status: 'passed', time: 140}, 
-  ];
-
   
 
   return (
@@ -178,7 +189,7 @@ setScores([
     
       <Section title="Checks">
  {checks.map((item) => (
-        <CheckItem key={item.id} label={item.label} status={item.status} time={item.time} />
+        <CheckItem key={item.id} label={item.label} status={item.status} />
       ))}
       </Section>
     </>
