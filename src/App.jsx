@@ -114,7 +114,10 @@ setScores([
     {loading && <p>Analyzing site, this can take up to 30 seconds...</p>}
     {apiError && <p>Something went wrong: {apiError}</p>}
  <HistoryList history={history} onDelete = {handleDelete} onClear = {handleClear} />
-    
+    {scores.length > 0 && 
+    (
+      <>
+     
       {scores.map((item) => (
         <ResultCard key={item.id} title={item.title} score={item.score} />
       ))}
@@ -130,6 +133,8 @@ setScores([
         <CheckItem key={item.id} label={item.label} status={item.status} />
       ))}
       </Section>
+       </>
+    )}
     </>
   );
 }
