@@ -96,7 +96,7 @@ form p { width: 100%; color: var(--poor); font-size: 14px; }
 .history-list li {
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  align-items: baseline;
   gap: 10px;
   padding: 10px 0;
   border-bottom: 1px solid var(--border);
@@ -172,5 +172,37 @@ form p { width: 100%; color: var(--poor); font-size: 14px; }
   .card { padding: 16px 8px; }
   .score { width: 64px; height: 64px; font-size: 22px; border-width: 4px; }
   .card h2 { font-size: 13px; }
+}
+
+/* Status messages */
+.status {
+  padding: 14px 18px;
+  border-radius: 12px;
+  text-align: center;
+}
+.status.loading {
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+.status.loading::before {
+  content: "";
+  width: 18px;
+  height: 18px;
+  border: 3px solid var(--border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+.status.error {
+  background: rgba(255, 78, 66, 0.1);
+  border: 1px solid var(--poor);
+  color: var(--poor);
 }
 

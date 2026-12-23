@@ -108,8 +108,8 @@ setScores([
       <h1>Website audit</h1>
 <UrlForm onCheck={handleCheck} loading={loading}/>
     {checkedUrl && <p>Checking: {checkedUrl}</p>}
-    {loading && <p>Analyzing site, this can take up to 30 seconds...</p>}
-    {apiError && <p>Something went wrong: {apiError}</p>}
+    {loading && <p className="status loading">Analyzing site, this can take up to 30 seconds...</p>}
+    {apiError && <p className="status error">Something went wrong: {apiError}</p>}
  
     {scores.length > 0 && 
     (
