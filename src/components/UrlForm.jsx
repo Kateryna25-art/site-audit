@@ -18,7 +18,7 @@ setUrl('');
     <form onSubmit={handleSubmit}>
       <input
       type="text"
-      placeholder="https://kateryna-dev.pro"
+      placeholder="https://example.com"
       value={url}
       onChange={(e) => setUrl(e.target.value)} />
       <button type="submit" disabled={loading}>Check</button>
