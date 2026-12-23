@@ -1,7 +1,7 @@
 function CheckItem({label, status}) {
   return (
     <div className= {`check-item ${status}`}>
-    <p> {label}: {status}</p>
+    <p> {label}</p>
     </div>
   )
 }

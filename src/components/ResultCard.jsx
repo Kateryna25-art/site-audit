@@ -1,8 +1,8 @@
 function ResultCard(props) {
   return (
     <div className = {`card ${getScoreClass(props.score)}`}>
+      <div className="score">{props.score}</div>
       <h2>{props.title}</h2>
-      <p>Score: {props.score}</p>
     </div>
   );
 }

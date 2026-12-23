@@ -8,8 +8,6 @@ import HistoryList from './components/HistoryList';
 import Section from './components/Section';
 
 
-
-
 function loadValue(key, defaultValue){
   const saved = localStorage.getItem(key);
  if (saved === null || saved === 'undefined') return defaultValue;
@@ -105,7 +103,6 @@ setScores([
      setHistory([])
   }
   
-
   return (
     <>
       <h1>Website audit</h1>
@@ -113,15 +110,15 @@ setScores([
     {checkedUrl && <p>Checking: {checkedUrl}</p>}
     {loading && <p>Analyzing site, this can take up to 30 seconds...</p>}
     {apiError && <p>Something went wrong: {apiError}</p>}
- <HistoryList history={history} onDelete = {handleDelete} onClear = {handleClear} />
+ 
     {scores.length > 0 && 
     (
       <>
-     
+      <div className="scores">
       {scores.map((item) => (
         <ResultCard key={item.id} title={item.title} score={item.score} />
       ))}
-
+    </div>
       <Section title="Issues">
 { issues.length === 0 ? <p>No issues found.</p> :issues.map((item) => (
         <IssueItem key={item.id} text={item.text} level={item.level}/>
@@ -135,6 +132,7 @@ setScores([
       </Section>
        </>
     )}
+    <HistoryList history={history} onDelete = {handleDelete} onClear = {handleClear} />
     </>
   );
 }
